@@ -5,6 +5,8 @@
 > 一份关于「AI Agent 运行时」的工程研究：静态拆解 → 200 个版本演进 diff → 线缆级行为抓包 → 可运行复刻。
 > 原始证据（源码快照、抓包、prompt 全文）不随仓库发布，方法与结论见 [`docs/TECH_REPORT.md`](docs/TECH_REPORT.md)。
 
+**三分钟路线**：[五个发现](#五个关键发现) · [与 OpenAI Codex 对照](docs/COMPARISON.md) · [完整技术报告](docs/TECH_REPORT.md) · [面试准备](docs/INTERVIEW.md)
+
 ---
 
 ## 一句话
@@ -115,6 +117,10 @@ mapToolResultToToolResultBlockParam() // 给模型看
 > 结论：这一层的技术含量不在"调通模型"，在于**让一个不可靠的模型在长任务里不出事**。
 
 ---
+
+## 实现对照
+
+[`docs/COMPARISON.md`](docs/COMPARISON.md)：同样五个问题，问 Claude Code / OpenAI Codex / 本仓库，逐条给差异根因。
 
 ## 面试准备
 
