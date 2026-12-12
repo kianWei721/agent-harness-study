@@ -119,17 +119,20 @@ after : compact_boundary × 2 + microcompact × 1 (cacheInvalidated)
 
 ---
 
-## Three-minute pitch
+## Engineering decisions
 
-> I work on the agent harness layer — not the model, but the loop wrapped around it: build the prompt, stream the request, run tools, manage context, enforce permissions.
->
-> I did three things. First, I de-minified the package into 570k readable lines and mapped the architecture: tools are behavior objects, the loop is an explicit state machine, concurrency is grouped by input. Second, I diffed 200 releases and found the loop itself barely changed — everything moved outward: tools grew from 22 to 44, context split into three layers to protect the cache, and past 15 tools they switched to lazy loading. Third, I pointed the compiled binary at a local fake API and captured what it actually sends, confirming the byte layout of all three layers.
->
-> Then I wrote a 286-line equivalent that runs, and fixed four real defects: compaction breaking the prompt cache, compaction thrashing, a concurrent state race, and a stop-hook retry loop.
->
-> The takeaway: the engineering here isn't in getting a model to answer — it's in keeping an unreliable model from doing damage over a long task.
+Every claim here came with a fork in the road. These are the ones I took, and what each cost.
 
----
+| Decision | What I chose | Why | Cost |
+|---|---|---|---|
+| Evidence strategy | Three independent sources (static teardown / 200-release diff / live capture) | No single source can prove a behavioural claim; each conclusion now has two | Roughly double the effort |
+| Reverse-engineering depth | Stopped at string pool + observed behaviour for 2.1.346; no bytecode decompiler | Reached the same conclusions without writing a bun bytecode parser | No source-level detail for the newest version |
+| Scope of the reimplementation | 286-line core, not the full 44-tool product | The goal was validating the design, not cloning a product | Not a drop-in replacement |
+| The four defects | Fixed them instead of documenting them | Design boundaries only surface when you have to make the thing work | Diverges from a strict minimal implementation |
+| What gets published | Conclusions, diagrams and my own code; no upstream source or prompt dumps | Copyright, plus readers should reproduce rather than take my word | Readers must run the reproduce section themselves |
+| Default language | English primary, Chinese secondary | Wider audience for the repo | Two READMEs to keep in sync |
+
+**Explicitly out of scope:** a bytecode-level reconstruction of 2.1.346's control flow, and a production-ready harness. Both are listed as limitations in the report rather than papered over.
 
 ## Reproduce
 
