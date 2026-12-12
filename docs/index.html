@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Harness 逆向分析与复刻 · 技术作品集</title>
+<style>
+  :root{
+    --bg:#fbfbfd; --card:#fff; --ink:#16181d; --sub:#5b6472; --line:#e3e6ec;
+    --accent:#2f6bd8; --accent-soft:#eef3fd; --warn:#b4531a; --warn-soft:#fdf3ec;
+    --ok:#1f7a52; --ok-soft:#edf7f1; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:56px 28px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:34px;line-height:1.28;margin:0 0 12px;letter-spacing:-.01em}
+  .lede{color:var(--sub);font-size:17px;margin:0 0 20px;max-width:46em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font:500 12px/1 var(--mono);color:var(--sub);background:#fff;border:1px solid var(--line);
+    padding:7px 10px;border-radius:6px}
+  h2{font-size:21px;margin:48px 0 6px;letter-spacing:-.01em}
+  h2 .num{font:600 13px/1 var(--mono);color:var(--accent);margin-right:8px}
+  .h2sub{color:var(--sub);font-size:14px;margin:0 0 18px}
+  p{margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px}
+  @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .metric b{display:block;font:600 24px/1.2 var(--mono);letter-spacing:-.02em}
+  .metric span{display:block;color:var(--sub);font-size:12.5px;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:14px 0}
+  .card h3{margin:0 0 8px;font-size:16.5px}
+  .card p:last-child{margin-bottom:0}
+  .card .why{color:var(--sub);font-size:14px}
+  pre{margin:14px 0;background:#0f1319;color:#dfe6f0;border-radius:10px;padding:16px 18px;
+    overflow:auto;font:13px/1.65 var(--mono)}
+  pre .c{color:#7c8b9f}
+  code{font:13px/1.5 var(--mono);background:var(--accent-soft);color:#1d4ea8;
+    padding:1.5px 5px;border-radius:4px}
+  pre code{background:none;color:inherit;padding:0}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:600 12.5px/1.4 var(--mono);color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+  tbody tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:4px}
+  .t-ok{background:var(--ok-soft);color:var(--ok)}
+  .t-warn{background:var(--warn-soft);color:var(--warn)}
+  .t-acc{background:var(--accent-soft);color:var(--accent)}
+  figure{margin:26px 0 10px}
+  figcaption{color:var(--sub);font-size:13px;text-align:center;margin-top:10px}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 16px;color:var(--sub);font-size:15px;margin:16px 0}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid #c7d8f5}
+  @media print{body{background:#fff}.wrap{padding:0}pre{background:#f4f6f9;color:#111}.card,.metric{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Agent Harness · Reverse Engineering &amp; Reimplementation</div>
+  <h1>拆一个商用 Agent Harness，然后写出等价实现</h1>
+  <p class="lede">研究对象：Claude Code 2.1.112 → 2.1.346。三路取证（静态拆解 / 200 版本演进 diff / 线缆级行为抓包），
+  提炼 5 条可复用设计，交付一个 286 行零依赖的可运行复刻（全量 545 行）。</p>
+  <div class="chips">
+    <span class="chip">静态：19MB / 576,843 行可读源码</span>
+    <span class="chip">纵向：200 个发布</span>
+    <span class="chip">行为：本地假 API 抓包</span>
+    <span class="chip">复刻：node run.js 可跑</span>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="metric"><b>576,843</b><span>还原后的可读代码行数</span></div>
+  <div class="metric"><b>200</b><span>覆盖的发布版本数</span></div>
+  <div class="metric"><b>22 → 44</b><span>公开工具 schema 条目</span></div>
+  <div class="metric"><b>286</b><span>复刻核心行数（全量 545）</span></div>
+</div>
+
+<h2><span class="num">01</span>它长什么样</h2>
+<p class="h2sub">2.1.346 的调用面：输入分三层保缓存，中间是回合引擎，外围是三个协议面。</p>
+
+<figure>
+<svg viewBox="0 0 860 360" width="100%" role="img" aria-label="Agent harness 三层架构图">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9aa6b8"/>
+    </marker>
+    <style>
+      .bx{fill:#fff;stroke:#dfe4ec;stroke-width:1.2}
+      .bxa{fill:#eef3fd;stroke:#bcd0f2;stroke-width:1.2}
+      .lb{font:600 11px ui-monospace,monospace;fill:#5b6472;letter-spacing:.08em}
+      .tx{font:13px -apple-system,'PingFang SC',sans-serif;fill:#16181d}
+      .sm{font:11.5px -apple-system,'PingFang SC',sans-serif;fill:#6b7585}
+      .ln{stroke:#9aa6b8;stroke-width:1.2;marker-end:url(#ar);fill:none}
+    </style>
+  </defs>
+
+  <text class="lb" x="20" y="22">输入层</text>
+  <rect class="bx" x="20" y="32" width="250" height="56" rx="8"/>
+  <text class="tx" x="34" y="56">system[2] 稳定 doctrine</text>
+  <text class="sm" x="34" y="75">7,124 字 · 打缓存断点</text>
+
+  <rect class="bx" x="290" y="32" width="250" height="56" rx="8"/>
+  <text class="tx" x="304" y="56">messages[0] 项目约定</text>
+  <text class="sm" x="304" y="75">CLAUDE.md 2,963 字 · 可压缩</text>
+
+  <rect class="bx" x="560" y="32" width="280" height="56" rx="8"/>
+  <text class="tx" x="574" y="56">messages[1] 动态环境</text>
+  <text class="sm" x="574" y="75">role:"system" · 13,631 字</text>
+
+  <path class="ln" d="M145 88 L145 128"/>
+  <path class="ln" d="M415 88 L415 128"/>
+  <path class="ln" d="M700 88 L700 128"/>
+
+  <text class="lb" x="20" y="122">回合引擎</text>
+  <rect class="bxa" x="20" y="132" width="820" height="112" rx="10"/>
+
+  <rect class="bx" x="44" y="156" width="168" height="64" rx="7"/>
+  <text class="tx" x="58" y="180">① 上下文压缩</text>
+  <text class="sm" x="58" y="199">清旧结果 → 摘要</text>
+  <text class="sm" x="58" y="214">回填断路器</text>
+
+  <rect class="bx" x="234" y="156" width="168" height="64" rx="7"/>
+  <text class="tx" x="248" y="180">② 流式请求</text>
+  <text class="sm" x="248" y="199">SSE 解析</text>
+  <text class="sm" x="248" y="214">中断可冲刷</text>
+
+  <rect class="bx" x="424" y="156" width="180" height="64" rx="7"/>
+  <text class="tx" x="438" y="180">③ 工具调度</text>
+  <text class="sm" x="438" y="199">按入参分组并发</text>
+  <text class="sm" x="438" y="214">上下文延迟合并</text>
+
+  <rect class="bx" x="626" y="156" width="190" height="64" rx="7"/>
+  <text class="tx" x="640" y="180">④ Stop hook</text>
+  <text class="sm" x="640" y="199">门禁不绿 → 回灌</text>
+  <text class="sm" x="640" y="214">同错 3 次熔断</text>
+
+  <path class="ln" d="M212 188 L234 188"/>
+  <path class="ln" d="M402 188 L424 188"/>
+  <path class="ln" d="M604 188 L626 188"/>
+  <path class="ln" d="M720 220 C720 258 120 258 120 224"/>
+
+  <path class="ln" d="M415 244 L415 282"/>
+
+  <text class="lb" x="20" y="278">协议面</text>
+  <rect class="bx" x="20" y="288" width="260" height="54" rx="8"/>
+  <text class="tx" x="34" y="311">权限闸</text>
+  <text class="sm" x="34" y="329">6 模式 → allow / ask / deny / classify</text>
+
+  <rect class="bx" x="300" y="288" width="260" height="54" rx="8"/>
+  <text class="tx" x="314" y="311">审计三元组</text>
+  <text class="sm" x="314" y="329">decision · source · reason_type</text>
+
+  <rect class="bx" x="580" y="288" width="260" height="54" rx="8"/>
+  <text class="tx" x="594" y="311">治理指标</text>
+  <text class="sm" x="594" y="329">depth / concurrency / budget</text>
+</svg>
+<figcaption>图 1　三层结构：输入层（缓存分层）→ 回合引擎（压缩 / 请求 / 调度 / 门禁）→ 协议面（权限 / 审计 / 治理）</figcaption>
+</figure>
+
+<h2><span class="num">02</span>五个关键发现</h2>
+
+<div class="card">
+  <h3>1 · 工具不是函数，是「行为对象」</h3>
+  <p class="why">一个工具由 10 个字段定义。UI、权限、并发、序列化全部外置，新增工具不改循环。</p>
+<pre><code>isConcurrencySafe(input)  <span class="c">// 按「具体入参」判定能否并发，不是按工具名</span>
+checkPermissions(input,ctx) → {behavior:"allow"|"ask"|"deny", updatedInput}
+isReadOnly()              <span class="c">// plan 模式放行依据</span>
+maxResultSizeChars        <span class="c">// 超限结果落盘，可还原</span>
+renderToolUseMessage()    <span class="c">// 给人看</span>
+mapToolResultToToolResultBlockParam()  <span class="c">// 给模型看</span></code></pre>
+</div>
+
+<div class="card">
+  <h3>2 · 上下文是「两级压缩 + 断路器」</h3>
+  <p class="why">先清旧工具结果（便宜），再让模型写摘要（贵）；连续回填超限就熔断，防抖振。</p>
+  <p><span class="tag t-warn">关键取舍</span> 改历史前缀会让后续 KV cache 全失效 —— 所以「便宜压缩」必须低频、高压才触发，否则省下的 token 不够赔缓存。</p>
+</div>
+
+<div class="card">
+  <h3>3 · 权限拒绝是「数据」，不是异常</h3>
+  <p class="why">拒绝、hook 拦截、工具报错走同一条出路：生成 <code>is_error</code> 的 <code>tool_result</code> 回灌给模型，让它自己改道。</p>
+  <p>判决可审计：<code>permission_decision { decision, source, reason_type }</code>。</p>
+</div>
+
+<div class="card">
+  <h3>4 · 指令分三层，为了不破缓存</h3>
+  <table>
+    <thead><tr><th>层</th><th>放什么</th><th>实测长度</th><th>缓存</th></tr></thead>
+    <tbody>
+      <tr><td><code>system[]</code></td><td>稳定 doctrine</td><td>7,124 字</td><td><span class="tag t-acc">断点</span></td></tr>
+      <tr><td><code>messages[0]</code></td><td>项目约定（CLAUDE.md）</td><td>2,963 字</td><td>随会话，可压</td></tr>
+      <tr><td><code>messages[1]</code></td><td>动态环境</td><td>13,631 字</td><td>不污染 system</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>5 · 工具超过 15 个就该延迟加载</h3>
+  <p class="why">声明 23 个，实际只发 14 个 + 一个占位符；其余只给名字，模型必须 <code>ToolSearch</code> 才能调用。</p>
+<pre><code><span class="c">// 加载前</span> tools = 14
+<span class="c">// 调用 ToolSearch("select:CronCreate") 后</span> tools = 15
+
+{"type":"tool_result","tool_use_id":"...",
+ "content":[{"type":"tool_reference","tool_name":"CronCreate"}]},
+{"type":"text","text":"Tool loaded.","cache_control":{"type":"ephemeral"}}</code></pre>
+</div>
+
+<h2><span class="num">03</span>复刻实现与验证</h2>
+<p class="h2sub">286 行核心（全量 545）、零依赖、无 API key 可跑。过程中定位并修复了四个生产级缺陷。</p>
+
+<table>
+  <thead><tr><th>缺陷</th><th>现象</th><th>修法</th><th>验证</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>压缩打穿 prompt cache</td><td>每回合改历史前缀</td>
+      <td>压力 &gt;50% 且距上次 ≥3 回合才动</td>
+      <td><span class="tag t-ok">压缩 4 → 2 次</span></td>
+    </tr>
+    <tr>
+      <td>压缩抖振</td><td>压完仍顶格，下轮再压</td>
+      <td>至少隔 1 回合 + 连续 2 次熔断</td>
+      <td><span class="tag t-ok">rapid_refill_breaker</span></td>
+    </tr>
+    <tr>
+      <td>并发上下文竞态</td><td>工具就地改共享状态</td>
+      <td>契约改为返回 <code>contextModifier</code></td>
+      <td><span class="tag t-ok">并发写入通过</span></td>
+    </tr>
+    <tr>
+      <td>Stop hook 死循环</td><td>同类阻塞错误无限重试</td>
+      <td>按 hash 计数，连续 3 次熔断</td>
+      <td><span class="tag t-ok">4 次调用后停</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><span class="num">04</span>能证明的能力</h2>
+<table>
+  <thead><tr><th>能力</th><th>证据</th></tr></thead>
+  <tbody>
+    <tr><td>读得懂大型 TypeScript 代码库</td><td>14MB minified → 定位到函数级行号</td></tr>
+    <tr><td>协议级逆向</td><td>本地假 API 抓包，还原 system 分层与工具加载协议</td></tr>
+    <tr><td>理解成本结构</td><td>缓存断点布局、压缩频率与 KV cache 失效的取舍</td></tr>
+    <tr><td>多代理治理设计</td><td>depth / concurrency / budget 三闸，禁止 fork 嵌套</td></tr>
+    <tr><td>可运行交付</td><td><code>mini/</code> 核心 286 行，<code>node run.js</code> 直接跑</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">05</span>自己验一遍</h2>
+<pre><code><span class="c"># 1. 跑复刻（无需 API key）</span>
+cd cc_harness &amp;&amp; node mini/run.js
+
+<span class="c"># 2. 抓二进制真实请求</span>
+node mock_api.js                       <span class="c"># 本地假 API :8899</span>
+ANTHROPIC_BASE_URL=http://127.0.0.1:8899 ANTHROPIC_API_KEY=sk-ant-mock \
+  claude.exe -p "hi" --output-format stream-json --verbose
+
+<span class="c"># 3. 静态抽取工具元属性</span>
+node tools_table.js &amp;&amp; node resolve.js Read Edit Bash</code></pre>
+
+<div class="quote">
+  这一层的技术含量不在「调通模型」，在于<strong>让一个不可靠的模型在长任务里不出事</strong>。
+</div>
+
+<footer>
+  完整证据链：<code>HARNESS_MAP.md</code>（静态架构）· <code>DIFF_346.md</code>（200 版本演进）·
+  <code>LOOP_346.md</code>（线缆协议）· <code>mini/</code>（复刻实现）<br>
+  抓包全程仅走 loopback，未触发外部请求。
+</footer>
+
+</div>
+</body>
+</html>

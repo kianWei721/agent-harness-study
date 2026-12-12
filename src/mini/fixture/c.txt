@@ -1,0 +1,3 @@
+line1 c.txt
+line2
+needle c.txt

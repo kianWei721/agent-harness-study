@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+
+# 上游产物与中间文件（版权/体积）
+*.tgz
+*.exe
+*.pretty.js
+cli.js
+s*.txt
+u16.txt
+prose*.txt
+
+# 抓包与运行痕迹（含设备指纹）
+capture/
+scratch/
+
+# 系统
+.DS_Store
+Thumbs.db
