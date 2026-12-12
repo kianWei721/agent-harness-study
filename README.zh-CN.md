@@ -5,7 +5,7 @@
 > 一份关于「AI Agent 运行时」的工程研究：静态拆解 → 200 个版本演进 diff → 线缆级行为抓包 → 可运行复刻。
 > 原始证据（源码快照、抓包、prompt 全文）不随仓库发布，方法与结论见 [`docs/TECH_REPORT.md`](docs/TECH_REPORT.md)。
 
-**三分钟路线**：[五个发现](#5-个关键发现) · [与 OpenAI Codex 对照](docs/COMPARISON.md) · [完整技术报告](docs/TECH_REPORT.md) · [面试准备](docs/INTERVIEW.md)
+**三分钟路线**：[五个发现](#5-个关键发现) · [与 OpenAI Codex 对照](docs/COMPARISON.md) · [完整技术报告](docs/TECH_REPORT.md)
 
 ---
 
@@ -121,10 +121,6 @@ mapToolResultToToolResultBlockParam() // 给模型看
 ## 实现对照
 
 [`docs/COMPARISON.md`](docs/COMPARISON.md)：同样五个问题，问 Claude Code / OpenAI Codex / 本仓库，逐条给差异根因。
-
-## 面试准备
-
-[`docs/INTERVIEW.md`](docs/INTERVIEW.md)：7 道高频题 + 满分要点 + 自评表。
 
 ## 复现
 

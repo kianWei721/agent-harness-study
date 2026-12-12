@@ -6,7 +6,7 @@ A teardown of a commercial agent harness (Claude Code 2.1.112 → 2.1.346), the 
 
 > Method: static teardown → diff across 200 releases → wire-level capture against a local mock API → reimplementation, then a side-by-side with OpenAI Codex.
 
-**Read in 3 minutes:** [Five findings](#five-findings) · [vs. OpenAI Codex](docs/COMPARISON.md) · [Full report](docs/TECH_REPORT.md) · [Interview prep](docs/INTERVIEW.md)
+**Read in 3 minutes:** [Five findings](#five-findings) · [vs. OpenAI Codex](docs/COMPARISON.md) · [Full report](docs/TECH_REPORT.md)
 > Raw upstream artifacts (source snapshots, full prompts, capture dumps) are **not** redistributed here — see [`docs/TECH_REPORT.md`](docs/TECH_REPORT.md) for method and results.
 
 ---
@@ -156,7 +156,6 @@ See [`docs/TECH_REPORT.md`](docs/TECH_REPORT.md) for methodology, evidence and l
 docs/TECH_REPORT.md   full report: method, architecture, release diff, wire protocol, limitations
 docs/index.html       single-page visual version (print to PDF)
 docs/COMPARISON.md    same five questions asked of Claude Code, OpenAI Codex and this repo
-docs/INTERVIEW.md     interview prep: 7 questions with grading rubrics
 src/mini/             the reimplementation
 tools/                analysis scripts (mock API, de-minifier, string/UTF-16 extractors, diff tools)
 PUBLISH_NOTES.md      what is intentionally not published, and why
