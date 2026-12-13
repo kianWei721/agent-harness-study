@@ -1,4 +1,4 @@
-# Claude Code Agent Harness 逆向分析与复刻
+# Claude Code Agent Harness 分析与复刻
 
 **中文** · [English](README.md)
 
