@@ -15,6 +15,24 @@
 
 ---
 
+## 快速体验：离线运行演示
+
+准备 Git 与较新的 Node.js 环境。此脚本化演示不需要 `npm install`、模型订阅、API Key 或模型服务。
+
+```bash
+git clone https://github.com/kianWei721/agent-harness-study.git
+cd agent-harness-study
+node src/mini/run.js
+```
+
+演示输出工具执行事件、权限拒绝、要求再次进入回合的 Stop hook，以及第二个上下文压缩场景。通过事件流可以独立于模型质量观察运行时机制。
+
+**本地影响：** 每次运行会删除并重建 `src/mini/fixture/`，请勿在该目录保存个人文件。该实现用于工程学习，不是安全沙箱，请勿接入不可信模型或命令。
+
+继续阅读：[架构与证据](docs/TECH_REPORT.md) · [运行时对照](docs/COMPARISON.md)。
+
+---
+
 ## 做了什么（4 步）
 
 | 步骤 | 方法 | 产出 |
