@@ -19,6 +19,24 @@ The interesting part of this layer is not "getting the model to respond" — it'
 
 ---
 
+## Quick start: run the offline demo
+
+Requires Git and a recent Node.js runtime. No npm install, model subscription, API key, or running model server is needed for this scripted demonstration.
+
+```bash
+git clone https://github.com/kianWei721/agent-harness-study.git
+cd agent-harness-study
+node src/mini/run.js
+```
+
+The demo prints tool execution events, permission denials, a Stop hook that requests another turn, and a second scenario for context compaction. Follow the event stream to understand the runtime independently of model quality.
+
+**Local side effects:** the script deletes and recreates `src/mini/fixture/` on every run. Do not store personal files there. The implementation is educational, not a security sandbox; do not connect untrusted models or commands to its tools.
+
+Read next: [architecture and evidence](docs/TECH_REPORT.md) or [runtime comparison](docs/COMPARISON.md).
+
+---
+
 ## What I did
 
 | Step | Method | Outcome |
